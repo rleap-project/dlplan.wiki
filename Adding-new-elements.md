@@ -14,7 +14,7 @@ class Element {
 };
 ```
 
-Hence, for any two types T1, T2 that the equality operator should be able to compare, there must be a comparison operator for objects of those types. In the following, we assume that both operands have the same type and that the respective comparison operators exists. 
+Hence, for any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exists. 
 
 # Step 1: Implementing the Functionality
 
@@ -105,6 +105,32 @@ virtual std::string compute_repr() const override {
 ```
 
 # Step 2: Registering the Element to the Parser.
+
+The parser has the job to distinguish good from bad inputs and to compose complex elements just from given textual descriptions. The parser first tokenizes the description such that it can construct an abstract syntax tree consisting of expressions. There is a one-to-one correspondence between expressions and elements in the namespace `element`. The parseable expressions are implemented in the subdirectory `src/core/parser/expressions/` in the nested namespace `parser`. We add the following content to `src/core/parser/expressions/boolean/equality.h`:
+
+```cpp
+// src/core/parser/expressions/boolean/equality.h
+#include "../boolean.h"
+
+namespace dlp { 
+namespace core { 
+namespace parser {
+
+class EqualityBoolean : public Boolean {
+protected:
+    virtual element::Boolean_Ptr parse_numerical_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
+
+public:
+    EqualityBoolean(const std::string& name, std::vector<std::unique_ptr<Expression>> &&children)
+        : Boolean(name, std::move(children)) { }
+};
+
+}}}
+```
+
+## (1)
+
+In this function, we perform the actual parsing into the respective element.
 
 # Step 3: Adding Factory Method for Construction.
 
