@@ -64,7 +64,7 @@ virtual const bool& evaluate_impl(const State& state) override {
 
 ## (2)
 
-Every element has its stringlike representation that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` where the prefix `b` stands for Boolean, `n` for Numerical, `c` for Concept, and `r` for role. Therefore, we use the stringlike representation `"b_equal"` for EqualBoolean.
+Every element has its stringlike representation that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` with all lowercase where the prefix `b` stands for Boolean, `n` for Numerical, `c` for Concept, and `r` for role. Therefore, we use the stringlike representation `"b_equal"` for EqualBoolean.
 
 ```cpp
 EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
@@ -111,6 +111,7 @@ The parser has the job to distinguish good from bad inputs and to compose comple
 ```cpp
 // src/core/parser/expressions/boolean/equality.h
 #include "../boolean.h"
+#include "../../../elements/boolean/equality.h
 
 namespace dlp { 
 namespace core { 
@@ -118,7 +119,7 @@ namespace parser {
 
 class EqualityBoolean : public Boolean {
 protected:
-    virtual element::Boolean_Ptr parse_numerical_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
+    virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
 
 public:
     EqualityBoolean(const std::string& name, std::vector<std::unique_ptr<Expression>> &&children)
@@ -132,5 +133,40 @@ public:
 
 In this function, we perform the actual parsing into the respective element.
 
+```cpp
+virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override {
+    // error checking
+    if (m_children.size() != 2) {
+        throw std::runtime_error("EqualBoolean::parse_boolean_impl: number of children ("s + std::to_string(m_children.size()) + " != 2.");
+    }
+    // try to parse into element::EqualBoolean with T=element::Boolean_Ptr
+    element::Boolean_Ptr b_operand_left = m_children[0]->parse_boolean(vocabulary, cache);
+    element::Boolean_Ptr b_operand_right = m_children[1]->parse_boolean(vocabulary, cache);
+    if (b_operand_left && b_operand_right) {
+        return std::make_shared<element::EqualBoolean<element::Boolean_Ptr>>(vocabulary_info, b_operand_left, b_operand_right);
+    }
+    // try to parse into element::EqualBoolean with T=element::Numerical_Ptr
+    element::Numerical_Ptr n_operand_left = m_children[0]->parse_numerical(vocabulary, cache);
+    element::Numerical_Ptr n_operand_right = m_children[1]->parse_numerical(vocabulary, cache);
+    if (n_operand_left && n_operand_right) {
+        return std::make_shared<element::EqualBoolean<element::Numerical_Ptr>>(vocabulary_info, n_operand_left, n_operand_right);
+    }
+    // more error checking
+    throw std::runtime_error("EqualBoolean::parse_boolean_impl: unable to construct child elements.");
+}
+```
+
+Next, we have to add the construction of the above expression into the AST_Factory. To do so we have to add an expression type and respective mapping from a string in the VocabularyInfo in `src/core/vocabulary_info.h`. Our convention is to use `<prefix>_<name>` with all uppercase letters. In our case, we obtain `B_EQUAL` and add it to `enum EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
+
+```cpp
+#include "expressions/booolean/equality.h
+
+case B_EQUAL: {
+    return std::make_unique<EqualBoolean>(name, std::move(children));
+}
+```
+
 # Step 3: Adding Factory Method for Construction.
+
+See `core.h` and `element_factory.h` for many examples.
 
