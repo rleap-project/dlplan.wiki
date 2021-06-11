@@ -111,7 +111,7 @@ The parser has the job to distinguish good from bad inputs and to compose comple
 ```cpp
 // src/core/parser/expressions/boolean/equality.h
 #include "../boolean.h"
-#include "../../../elements/boolean/equality.h
+#include "../../../elements/boolean/equality.h"
 
 namespace dlp { 
 namespace core { 
@@ -159,10 +159,8 @@ virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary
 Next, we have to add the construction of the above expression into the AST_Factory. To do so we have to add an expression type and respective mapping from a string in the VocabularyInfo in `src/core/vocabulary_info.h`. Our convention is to use `<prefix>_<name>` with all uppercase letters. In our case, we obtain `B_EQUAL` and add it to `enum EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
 
 ```cpp
-#include "expressions/booolean/equality.h
-
 case B_EQUAL: {
-    return std::make_unique<EqualBoolean>(name, std::move(children));
+    return std::make_unique<parser::EqualBoolean>(name, std::move(children));
 }
 ```
 
