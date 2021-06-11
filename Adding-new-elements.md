@@ -53,7 +53,7 @@ EqualBoolean publicly derives from `Boolean`. Hence, EqualBoolean returns a bool
 
 ## (1)
 
-To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of Boolean, but Concepts and Roles profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
+To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as bool, but heap-allocated objects such as ConceptDenotation and RoleDenotation profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
 ```cpp
 virtual const bool& evaluate_impl(const State& state) override {
@@ -94,7 +94,7 @@ virtual int compute_complexity() const override {
 
 ## (6)
 
-For the stringlike representation we use the convention `"<prefix>_<name>(child1->compute_repr(),...,child2->compute_repr())"`.
+The convention for the stringlike representation is `"<prefix>_<name>(child1->compute_repr(),...,child2->compute_repr())"`.
 
 ```cpp
 virtual std::string compute_repr() const override {
