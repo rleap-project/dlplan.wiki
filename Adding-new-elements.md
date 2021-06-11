@@ -14,7 +14,9 @@ class Element {
 };
 ```
 
-Hence, for any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exists. 
+A `Boolean` derives from `Element<bool>` and hence, returns a const reference to a `bool`. Furthermore, a `Numerical` derives from `Element<int>`, a `Concept` derives from `Element<std::vector<int>>`, and a `Role` derives from `Element<std::vector<std::pair<int, int>>>`.
+
+Hence, for any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those return types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exist. 
 
 # Step 1: Implementing the Functionality
 
@@ -49,11 +51,11 @@ public:
 }}}
 ```
 
-EqualBoolean publicly derives from `Boolean`. Hence, EqualBoolean returns a boolean in its evaluation function. EqualBoolean stores its operands in the private section which must be assigned in the initializer list of the constructor in (3) and (4). Next, we are going to fill in the empty parts (1) - (6) in detail.
+EqualBoolean publicly derives from `Boolean`. Hence, EqualBoolean returns a `bool` in its evaluation function. EqualBoolean stores its operands in the private section which must be assigned in the initializer list of the constructor in (3) and (4). Next, we are going to fill in the empty parts (1) - (6) in detail.
 
 ## (1)
 
-To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as bool, but heap-allocated objects such as ConceptDenotation and RoleDenotation profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
+To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
 ```cpp
 virtual const bool& evaluate_impl(const State& state) override {
