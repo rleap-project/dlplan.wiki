@@ -4,7 +4,7 @@ Each state feature is a rooted directed acyclic graph where the leaves are primi
 
 # Example 
 
-In this example, we are going to add the binary equality operator. Interestingly, the equality operator should accept different types for their children. Currently, there are four basic types. Those are Concept, Role, Numerical, and Boolean. The difference between them is that their evaluation result has a different type:
+In this example, we are going to add the binary equality operator. Interestingly, the equality operator should accept different types for their children. Currently, there are four basic types. Those are `Concept`, `Role`, `Numerical`, and `Boolean`. The difference between them is that their evaluation result has a different type:
 
 ```cpp
 // src/core/elements/element.h: 
@@ -14,13 +14,13 @@ class Element {
 };
 ```
 
-A `Boolean` derives from `Element<bool>` and hence, returns a const reference to a `bool`. Furthermore, a `Numerical` derives from `Element<int>`, a `Concept` derives from `Element<std::vector<int>>`, and a `Role` derives from `Element<std::vector<std::pair<int, int>>>`.
-
+An `Boolean` derives from `Element<bool>` and hence, returns a const reference to a `bool`. Furthermore, a `Numerical` derives from `Element<int>`, a `Concept` derives from `Element<std::vector<int>>`, and a `Role` derives from `Element<std::vector<std::pair<int, int>>>`.
 Hence, for any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those return types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exist. 
 
 # Step 1: Implementing the Functionality
 
-The functionality of each element is implemented in the subdirectory `src/core/elements` in the nested namespace `element`. For the equality operator, we add the following content to `src/core/elements/boolean/equality.h`:
+The functionality of each element is implemented in the subdirectory `src/core/elements` in the nested namespace `element`. 
+For the equality operator, we add a clas `EqualBoolean` the following content to `src/core/elements/boolean/equality.h`:
 
 ```cpp
 // src/core/elements/boolean/equality.h
@@ -35,15 +35,15 @@ private:
     const T m_operand_right;
 
 protected:
-    virtual const bool& evaluate_impl(const State& state) override { /* (1) */ }
+    const bool& evaluate_impl(const State& state) override { /* (1) */ }
 
 public:
     EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
         : Boolean(vocabulary, /* (2) */), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
 
-    virtual int compute_complexity() const override { /* (5) */ }
+    int compute_complexity() const override { /* (5) */ }
 
-    virtual std::string compute_repr() const override { /* (6) */ }
+    std::string compute_repr() const override { /* (6) */ }
 };
 
 }
@@ -56,7 +56,7 @@ public:
 To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
 ```cpp
-virtual const bool& evaluate_impl(const State& state) override {
+const bool& evaluate_impl(const State& state) override {
     m_result = (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
     return m_result;
 }
@@ -87,7 +87,7 @@ EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right)
 The complexity is defined as the number of nodes in the tree version of the rooted directed acyclic graph.
 
 ```cpp
-virtual int compute_complexity() const override { 
+int compute_complexity() const override { 
     return m_operand_left->compute_complexity() + m_operand_right->compute_complexity() + 1;
 }
 ```
@@ -97,7 +97,7 @@ virtual int compute_complexity() const override {
 The convention for the stringlike representation is `"<prefix>_<name>(child1->compute_repr(),...,child2->compute_repr())"`.
 
 ```cpp
-virtual std::string compute_repr() const override {
+std::string compute_repr() const override {
     std::stringstream ss;
     ss << m_name << "(" << m_operand_left->compute_repr() << "," << m_operand_right->compute_repr() << ")";
     return ss.str();
@@ -106,7 +106,7 @@ virtual std::string compute_repr() const override {
 
 # Step 2: Registering the Element to the Parser.
 
-The parser has the job to distinguish good from bad inputs and to compose complex elements just from given textual descriptions. The parser first tokenizes the description such that it can construct an abstract syntax tree consisting of expressions. There is a one-to-one correspondence between expressions and elements in the namespace `element`. The parseable expressions are implemented in the subdirectory `src/core/parser/expressions/` in the nested namespace `parser`. We add the following content to `src/core/parser/expressions/boolean/equality.h`:
+The parser has the job to distinguish good from bad inputs and to compose complex elements just from given textual descriptions. The parser first tokenizes the description such that it can construct an abstract syntax tree consisting of expressions. The parseable expressions are implemented in the subdirectory `src/core/parser/expressions/` in the nested namespace `parser`. There is a one-to-one correspondence between expressions and elements in the namespace `element`. All expressions derive from the base class `Expression`. Since we want to parse an `element::Boolean` we must derive from the expression `Boolean`. This subtype `Boolean` requires our concrete class to have a method that allows parsing into an `element::Boolean_Ptr` that is a `std::shared_ptr<element::Boolean>`. We add the following content to `src/core/parser/expressions/boolean/equality.h`:
 
 ```cpp
 // src/core/parser/expressions/boolean/equality.h
@@ -117,7 +117,7 @@ namespace dlplan::core::parser {
 
 class EqualityBoolean : public Boolean {
 protected:
-    virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
+    element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
 
 public:
     EqualityBoolean(const std::string& name, std::vector<std::unique_ptr<Expression>> &&children)
@@ -132,7 +132,7 @@ public:
 In this function, we perform the actual parsing into the respective element.
 
 ```cpp
-virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override {
+element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override {
     // error checking
     if (m_children.size() != 2) {
         throw std::runtime_error("EqualBoolean::parse_boolean_impl: number of children ("s + std::to_string(m_children.size()) + " != 2.");
@@ -154,7 +154,7 @@ virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary
 }
 ```
 
-Next, we have to add the construction of the above `Expression` into the `AST_Factory`. To do so we have to add an `EXPRESSION_TYPE` and respective mapping from a string in the `VocabularyInfo` in `src/core/vocabulary_info.h`. Our convention is to use `<prefix>_<name>` with all uppercase letters. In our case, we add `B_EQUAL` to the enumeration `EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
+Next, we have to add the construction of `EqualBoolean` into the `AST_Factory`. To do so we have to add an `EXPRESSION_TYPE` and respective mapping from a string in the `VocabularyInfo` in `src/core/vocabulary_info.h`. Our convention is to use the name of the respective element `<prefix>_<name>` with all uppercase letters. In our case, we add `B_EQUAL` to the enumeration `EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
 
 ```cpp
 case B_EQUAL: {
