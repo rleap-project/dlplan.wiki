@@ -26,9 +26,7 @@ The functionality of each element is implemented in the subdirectory `src/core/e
 // src/core/elements/boolean/equality.h
 #include "../boolean.h"
 
-namespace dlp { 
-namespace core { 
-namespace element {
+namespace dlplan::core::element { 
 
 template<typename T>
 class EqualBoolean : public Boolean {
@@ -48,10 +46,10 @@ public:
     virtual std::string compute_repr() const override { /* (6) */ }
 };
 
-}}}
+}
 ```
 
-EqualBoolean publicly derives from `Boolean`. Hence, EqualBoolean returns a `bool` in its evaluation function. EqualBoolean stores its operands in the private section which must be assigned in the initializer list of the constructor in (3) and (4). Next, we are going to fill in the empty parts (1) - (6) in detail.
+`EqualBoolean` publicly derives from `Boolean`. Hence, `EqualBoolean` returns a `bool` in its evaluation function. `EqualBoolean` stores its operands in the private section which must be assigned in the initializer list of the constructor in (3) and (4). Next, we are going to fill in the empty parts (1) - (6) in detail.
 
 ## (1)
 
@@ -66,7 +64,7 @@ virtual const bool& evaluate_impl(const State& state) override {
 
 ## (2)
 
-Every element has its stringlike representation that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` with all lowercase where the prefix `b` stands for Boolean, `n` for Numerical, `c` for Concept, and `r` for role. Therefore, we use the stringlike representation `"b_equal"` for EqualBoolean.
+Every element has a name that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` with all lowercase where the prefix `b` stands for `Boolean`, `n` for `Numerical`, `c` for `Concept`, and `r` for `Role`. Therefore, we use the name `"b_equal"` for `EqualBoolean`.
 
 ```cpp
 EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
@@ -115,9 +113,7 @@ The parser has the job to distinguish good from bad inputs and to compose comple
 #include "../boolean.h"
 #include "../../../elements/boolean/equality.h"
 
-namespace dlp { 
-namespace core { 
-namespace parser {
+namespace dlplan::core::parser { 
 
 class EqualityBoolean : public Boolean {
 protected:
@@ -128,7 +124,7 @@ public:
         : Boolean(name, std::move(children)) { }
 };
 
-}}}
+}
 ```
 
 ## (1)
@@ -158,7 +154,7 @@ virtual element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary
 }
 ```
 
-Next, we have to add the construction of the above expression into the AST_Factory. To do so we have to add an expression type and respective mapping from a string in the VocabularyInfo in `src/core/vocabulary_info.h`. Our convention is to use `<prefix>_<name>` with all uppercase letters. In our case, we obtain `B_EQUAL` and add it to `enum EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
+Next, we have to add the construction of the above `Expression` into the `AST_Factory`. To do so we have to add an `EXPRESSION_TYPE` and respective mapping from a string in the `VocabularyInfo` in `src/core/vocabulary_info.h`. Our convention is to use `<prefix>_<name>` with all uppercase letters. In our case, we add `B_EQUAL` to the enumeration `EXPRESSION_TYPE`. Next, in `src/core/vocabulary_info.cpp` we add the pair `{"b_equal", B_EQUAL}` to map the name to its enum value. Last, we add the following case to the switch statement in `AST_Factory::make_ast` in `src/core/parser/ast_factory.cpp`:
 
 ```cpp
 case B_EQUAL: {
