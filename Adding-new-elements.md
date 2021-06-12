@@ -10,9 +10,11 @@ In this example, we are going to add the binary equality operator. Interestingly
 // src/core/elements/element.h: 
 template<typename T>
 class Element {
-// ...
+protected:
+    virtual const T& evaluate_impl(const State& state) = 0;
+
 public:
-    virtual const T& evaluate(const State& state) {
+    const T& evaluate(const State& state) {
         // ...
     }
 };
