@@ -20,10 +20,10 @@ void FeatureGenerator::generate_equal_boolean(const States& states, int iteratio
         int indices[2] = {i, j};
         std::sort(indices, indices+2);
         do {
-            for (const auto& concept_left : m_boolean_elements_by_complexity[indices[0]]) {
-                for (const auto& concept_right : m_boolean_elements_by_complexity[indices[1]]) {
+            for (const auto& boolean_left : m_boolean_elements_by_complexity[indices[0]]) {
+                for (const auto& boolean_right : m_boolean_elements_by_complexity[indices[1]]) {
                     if (!m_timer.is_expired()) 
-                        add_boolean(states, m_factory->make_equal_boolean(concept_left, concept_right), feature_collection);
+                        add_boolean(states, m_factory->make_equal_boolean(boolean_left, boolean_right), feature_collection);
                 }
             }
         } while (std::next_permutation(indices, indices+2));
