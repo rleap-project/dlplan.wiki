@@ -15,19 +15,12 @@ private:
 void FeatureGenerator::generate_equal_boolean(const States& states, int iteration, FeatureCollection& feature_collection) {
     for (int i = 1; i < iteration; ++i) {
         int j = iteration - i;
-        assert(i + j == iteration);
-        assert(i >= 1 && j >= 1);
-        // Construction over pairs of Boolean
-        int indices[2] = {i, j};
-        std::sort(indices, indices+2);
-        do {
-            for (const auto& boolean_left : m_boolean_elements_by_complexity[indices[0]]) {
-                for (const auto& boolean_right : m_boolean_elements_by_complexity[indices[1]]) {
-                    if (!m_timer.is_expired()) 
-                        add_boolean(states, m_factory->make_equal_boolean(boolean_left, boolean_right), feature_collection);
-                }
+        for (const auto& boolean_left : m_boolean_elements_by_complexity[indices[0]]) {
+            for (const auto& boolean_right : m_boolean_elements_by_complexity[indices[1]]) {
+                if (!m_timer.is_expired()) 
+                    add_boolean(states, m_factory->make_equal_boolean(boolean_left, boolean_right), feature_collection);
             }
-        } while (std::next_permutation(indices, indices+2));
+        }
         // Add construction over pairs of Numerical, etc.
         // ...
     }
