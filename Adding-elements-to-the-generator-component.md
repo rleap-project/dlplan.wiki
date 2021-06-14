@@ -15,8 +15,8 @@ private:
 void FeatureGenerator::generate_equal_boolean(const States& states, int iteration, FeatureCollection& feature_collection) {
     for (int i = 1; i < iteration; ++i) {
         int j = iteration - i;
-        for (const auto& boolean_left : m_boolean_elements_by_complexity[indices[0]]) {
-            for (const auto& boolean_right : m_boolean_elements_by_complexity[indices[1]]) {
+        for (const auto& boolean_left : m_boolean_elements_by_complexity[i]) {
+            for (const auto& boolean_right : m_boolean_elements_by_complexity[j]) {
                 if (!m_timer.is_expired()) 
                     add_boolean(states, m_factory->make_equal_boolean(boolean_left, boolean_right), feature_collection);
             }
