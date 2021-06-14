@@ -17,6 +17,7 @@ void FeatureGenerator::generate_equal_boolean(const States& states, int iteratio
         int j = iteration - i;
         assert(i + j == iteration);
         assert(i >= 1 && j >= 1);
+        // Construction over pairs of Boolean
         int indices[2] = {i, j};
         std::sort(indices, indices+2);
         do {
@@ -27,7 +28,7 @@ void FeatureGenerator::generate_equal_boolean(const States& states, int iteratio
                 }
             }
         } while (std::next_permutation(indices, indices+2));
-        // Add construction of role pairs here
+        // Add construction over pairs of Numerical, etc.
         // ...
     }
 }
