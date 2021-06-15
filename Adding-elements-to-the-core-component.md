@@ -123,10 +123,10 @@ namespace dlplan::core::parser {
 
 class EqualityBoolean : public Boolean {
 protected:
-    element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override { /* (1) */ }
+    std::unique_ptr<element::Boolean> parse_boolean_impl(const VocabularyInfo& vocabulary, Caches& caches) const override { /* (1) */ }
 
 public:
-    EqualityBoolean(const std::string& name, std::vector<std::unique_ptr<Expression>> &&children)
+    EqualityBoolean(const std::string& name, std::vector<std::unique_ptr<Expression>>&& children)
         : Boolean(name, std::move(children)) { }
 };
 
@@ -138,7 +138,7 @@ public:
 In this function, we perform the actual parsing into the respective element.
 
 ```cpp
-element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, ElementCache &cache) const override {
+std::unique_ptr<element::Boolean> parse_boolean_impl(const VocabularyInfo& vocabulary, Caches& caches) const override {
     // error checking
     if (m_children.size() != 2) {
         throw std::runtime_error("EqualBoolean::parse_boolean_impl: number of children ("s + std::to_string(m_children.size()) + " != 2.");
@@ -147,13 +147,13 @@ element::Boolean_Ptr parse_boolean_impl(const VocabularyInfo& vocabulary, Elemen
     element::Boolean_Ptr b_operand_left = m_children[0]->parse_boolean(vocabulary, cache);
     element::Boolean_Ptr b_operand_right = m_children[1]->parse_boolean(vocabulary, cache);
     if (b_operand_left && b_operand_right) {
-        return std::make_shared<element::EqualBoolean<element::Boolean_Ptr>>(vocabulary_info, b_operand_left, b_operand_right);
+        return std::make_unique<element::EqualBoolean<element::Boolean_Ptr>>(vocabulary_info, b_operand_left, b_operand_right);
     }
     // try to parse into element::EqualBoolean with T=element::Numerical_Ptr
     element::Numerical_Ptr n_operand_left = m_children[0]->parse_numerical(vocabulary, cache);
     element::Numerical_Ptr n_operand_right = m_children[1]->parse_numerical(vocabulary, cache);
     if (n_operand_left && n_operand_right) {
-        return std::make_shared<element::EqualBoolean<element::Numerical_Ptr>>(vocabulary_info, n_operand_left, n_operand_right);
+        return std::make_unique<element::EqualBoolean<element::Numerical_Ptr>>(vocabulary_info, n_operand_left, n_operand_right);
     }
     // more error checking
     throw std::runtime_error("EqualBoolean::parse_boolean_impl: unable to construct child elements.");
