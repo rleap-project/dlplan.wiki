@@ -10,13 +10,8 @@ In this example, we are going to add the binary equality operator. Interestingly
 // src/core/elements/element.h: 
 template<typename T>
 class Element {
-protected:
-    virtual const T& evaluate_impl(const State& state) = 0;
-
 public:
-    const T& evaluate(const State& state) {
-        // ...
-    }
+    const T& evaluate(const State& state) = 0;
 };
 ```
 
@@ -40,12 +35,11 @@ private:
     const T m_operand_left;
     const T m_operand_right;
 
-protected:
-    const bool& evaluate_impl(const State& state) override { /* (1) */ }
-
 public:
     EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
         : Boolean(vocabulary, /* (2) */), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
+
+    const bool& evaluate(const State& state) override { /* (1) */ }
 
     int compute_complexity() const override { /* (5) */ }
 
@@ -62,7 +56,7 @@ public:
 To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
 ```cpp
-const bool& evaluate_impl(const State& state) override {
+const bool& evaluate(const State& state) override {
     m_result = (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
     return m_result;
 }
