@@ -126,7 +126,7 @@ public:
 }
 ```
 
-## (1)
+## (1): The parsing function
 
 In this function, we perform the actual parsing into the respective element.
 
