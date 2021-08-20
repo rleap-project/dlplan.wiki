@@ -37,9 +37,9 @@ private:
 
 public:
     EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
-        : Boolean(vocabulary, /* (2) */), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
+        : Boolean(vocabulary, /* (1) */), m_operand_left(/* (2) */), m_operand_right(/* (3) */)
 
-    bool evaluate(const State& state) override { /* (1) */ }
+    bool evaluate(const State& state) override { /* (4) */ }
 
     int compute_complexity() const override { /* (5) */ }
 
@@ -53,16 +53,6 @@ public:
 
 ## (1)
 
-To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
-
-```cpp
-bool evaluate(const State& state) const override {
-    return (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
-}
-```
-
-## (2)
-
 Every element has a name that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` with all lowercase where the prefix `b` stands for `Boolean`, `n` for `Numerical`, `c` for `Concept`, and `r` for `Role`. Therefore, we use the name `"b_equal"` for `EqualBoolean`.
 
 ```cpp
@@ -70,7 +60,7 @@ EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right)
         : Boolean(vocabulary, "b_equal"), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
 ```
 
-## (3) + (4)
+## (2) + (3)
 
 To obtain a canonical representation with respect to commutativity, we should sort the operands lexicographically according to their stringlike representation.
 
@@ -79,6 +69,16 @@ EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right)
         : Boolean(vocabulary, "b_equal"), 
           m_operand_left(operand_left->compute_repr() < operand_right->compute_repr() ? operand_left : operand_right), 
           m_operand_right(operand_left->compute_repr() < operand_right->compute_repr() ? operand_right : operand_left)
+```
+
+## (4)
+
+To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
+
+```cpp
+bool evaluate(const State& state) const override {
+    return (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
+}
 ```
 
 ## (5)
