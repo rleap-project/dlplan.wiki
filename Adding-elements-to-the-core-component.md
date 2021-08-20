@@ -11,12 +11,12 @@ In this example, we are going to add the binary equality operator. Interestingly
 template<typename T>
 class Element {
 public:
-    const T& evaluate(const State& state) = 0;
+    T evaluate(const State& state) const = 0;
 };
 ```
 
-An `Boolean` derives from `Element<bool>` and hence, returns a const reference to a `bool`. Furthermore, a `Numerical` derives from `Element<int>`, a `Concept` derives from `Element<std::vector<int>>`, and a `Role` derives from `Element<std::vector<std::pair<int, int>>>`.
-Hence, for any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those return types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exist. 
+A `Boolean` derives from `Element<bool>` and hence, returns a `bool`. Furthermore, a `Numerical` derives from `Element<int>`, a `Concept` derives from `Element<std::vector<int>>`, and a `Role` derives from `Element<std::vector<std::pair<int, int>>>`.
+For any two types that the equality operator should be able to compare, there must be a comparison operator for objects of those return types. For simplicity, we assume that both operands have the same type and that the respective comparison operators exist. 
 
 # Step 1: Implementing the Functionality
 
@@ -39,7 +39,7 @@ public:
     EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right) 
         : Boolean(vocabulary, /* (2) */), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
 
-    const bool& evaluate(const State& state) override { /* (1) */ }
+    bool evaluate(const State& state) override { /* (1) */ }
 
     int compute_complexity() const override { /* (5) */ }
 
@@ -56,9 +56,8 @@ public:
 To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
 ```cpp
-const bool& evaluate(const State& state) override {
-    m_result = (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
-    return m_result;
+bool evaluate(const State& state) const override {
+    return (m_operand_left->evaluate(state) == m_operand_right->evaluate(state));
 }
 ```
 
