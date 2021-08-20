@@ -49,9 +49,9 @@ public:
 }
 ```
 
-`EqualBoolean` publicly derives from `Boolean`. Hence, `EqualBoolean` returns a `bool` in its evaluation function. `EqualBoolean` stores its operands in the private section which must be assigned in the initializer list of the constructor in (3) and (4). Next, we are going to fill in the empty parts (1) - (6) in detail.
+`EqualBoolean` publicly derives from `Boolean`. Hence, `EqualBoolean` returns a `bool` in its evaluation function. `EqualBoolean` stores its operands in the private section which must be assigned in the initializer list of the constructor in (2) and (3). Next, we are going to fill in the empty parts (1) - (6) in detail.
 
-## (1)
+## (1): The unique identifier
 
 Every element has a name that is unique among all elements that can be constructed. We use the naming convention `"<prefix>_<name>"` with all lowercase where the prefix `b` stands for `Boolean`, `n` for `Numerical`, `c` for `Concept`, and `r` for `Role`. Therefore, we use the name `"b_equal"` for `EqualBoolean`.
 
@@ -60,7 +60,7 @@ EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right)
         : Boolean(vocabulary, "b_equal"), m_operand_left(/* (3) */), m_operand_right(/* (4) */)
 ```
 
-## (2) + (3)
+## (2) + (3): The operands
 
 To obtain a canonical representation with respect to commutativity, we should sort the operands lexicographically according to their stringlike representation.
 
@@ -71,7 +71,7 @@ EqualBoolean(const VocabularyInfo& vocabulary, T operand_left, T operand_right)
           m_operand_right(operand_left->compute_repr() < operand_right->compute_repr() ? operand_right : operand_left)
 ```
 
-## (4)
+## (4): The evaluation function
 
 To avoid unnecessary memory allocation in each evaluation, every element has the attribute `m_result` with preallocated memory where the result must be written to. This is redundant in the case of stack-allocated objects such as `bool` or `int`, but heap-allocated objects such as `std::vector<int>` profit from this. Making use of the overloaded type-specific equality operators the evaluation code becomes:
 
@@ -81,7 +81,7 @@ bool evaluate(const State& state) const override {
 }
 ```
 
-## (5)
+## (5): The complexity function
 
 The complexity is defined as the number of nodes in the tree version of the rooted directed acyclic graph.
 
@@ -91,7 +91,7 @@ int compute_complexity() const override {
 }
 ```
 
-## (6)
+## (6): The canonical representation function
 
 The convention for the stringlike representation is `"<prefix>_<name>(child1->compute_repr(),...,child2->compute_repr())"`.
 
