@@ -21,7 +21,7 @@ For any two types that the equality operator should be able to compare, there mu
 # Step 1: Implementing the Functionality
 
 The functionality of each element is implemented in the subdirectory `src/core/elements` in the nested namespace `element`. 
-For the equality operator, we add a clas `EqualBoolean` the following content to `src/core/elements/boolean/equality.h`:
+For the equality operator, we add a class `EqualBoolean` the following content to `src/core/elements/boolean/equality.h`:
 
 ```cpp
 // src/core/elements/boolean/equality.h
