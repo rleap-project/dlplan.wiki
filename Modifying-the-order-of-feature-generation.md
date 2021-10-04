@@ -37,7 +37,7 @@ In following, the element that comes first also comes first in the ordering.
 - r_transitive closure
 - r_transitive reflexive closure
 
-# Modifying the current order:
+# Modifying the current orderings:
 
 (this section will be updated after reworking the feature generator code)
 
