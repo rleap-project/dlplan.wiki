@@ -36,3 +36,9 @@ In following, the element that comes first also comes first in the ordering.
 - r_not
 - r_transitive closure
 - r_transitive reflexive closure
+
+# Modifying the current order:
+
+(this section will be updated after reworking the feature generator code)
+
+[link](https://github.com/rleap-project/dlplan/blob/main/src/generator/feature_generator.cpp)
