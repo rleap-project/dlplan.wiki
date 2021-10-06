@@ -39,6 +39,14 @@ In following, the element that comes first also comes first in the ordering.
 
 # Modifying the current orderings:
 
-(this section will be updated after reworking the feature generator code)
+```cpp
+// src/generator/feature_generator.cpp
+
+// FeatureGeneratorConstructor
+...
+// c_and before c_or
+if (generate_and_concept) m_inductive_rules.emplace_back(std::make_unique<rules::AndConcept>());    
+if (generate_or_concept) m_inductive_rules.emplace_back(std::make_unique<rules::OrConcept>());
+```
 
 [link](https://github.com/rleap-project/dlplan/blob/main/src/generator/feature_generator.cpp)
