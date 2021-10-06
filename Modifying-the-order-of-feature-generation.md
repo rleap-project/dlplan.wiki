@@ -15,25 +15,25 @@ In following, the element that comes first also comes first in the ordering.
 - b_empty
 
 ## Concept
-- c_projection
-- c_equal
 - c_and
-- c_diff
 - c_or
 - c_not
+- c_diff
+- c_projection
+- c_equal
 - c_subset
 - c_some
 - c_all
 
 ## Role
-- r_identity
-- r_inverse
 - r_and
-- r_diff
-- r_restrict
-- r_compose
 - r_or
 - r_not
+- r_diff
+- r_identity
+- r_inverse
+- r_restrict
+- r_compose
 - r_transitive closure
 - r_transitive reflexive closure
 
