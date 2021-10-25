@@ -4,15 +4,13 @@ When trying to interpret the features that the feature generator produces then w
 
 In following, the element that comes first also comes first in the ordering.
 
-## Numerical
+## Boolean & Numerical
+- b_empty
 - n_count
 - n_concept_distance
 - n_role_distance
 - n_sum_concept_distance
 - n_sum_role_distance
-
-## Boolean
-- b_empty
 
 ## Concept
 - c_and
